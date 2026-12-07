@@ -3,6 +3,7 @@ name: Release
 on:
   release:
     types: [published]
+  pull_request:
 
 permissions:
   contents: read
@@ -59,6 +60,7 @@ jobs:
           if-no-files-found: error
 
   create_release:
+    if: github.event_name == 'release'
     needs: [build_wheel, build_binaries]
     runs-on: ubuntu-latest
     permissions:
