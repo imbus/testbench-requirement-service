@@ -7,11 +7,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.3] - 2026-12-10
+
 ### Added
-- Jira credentials can be read from secret files: every credential environment variable
-  (`JIRA_PASSWORD`, `JIRA_BEARER_TOKEN`, `JIRA_OAUTH2_CLIENT_SECRET`,
-  `JIRA_OAUTH1_ACCESS_TOKEN`, `JIRA_OAUTH1_ACCESS_TOKEN_SECRET`, `JIRA_OAUTH1_KEY_CERT`)
-  accepts a `<VARIABLE>_FILE` variant naming a file that holds the value.
 - Jira credentials can be stored encrypted on Windows: every credential environment
   variable accepts a `<VARIABLE>_DPAPI` variant holding the value encrypted with the
   Windows Data Protection API (DPAPI). On Windows the configuration wizard and `migrate`
@@ -19,6 +17,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   machine, or as plain text.
 - `set-reader-credential` CLI command to set or replace a reader credential in `.env`
   (plain text or DPAPI-encrypted), e.g. to rotate the Jira password.
+
+### Changed
+- The service refuses to start when a `_DPAPI` value cannot be decrypted, or when more
+  than one of `<VARIABLE>`, `<VARIABLE>_FILE` and `<VARIABLE>_DPAPI` is set. The message
+  names the variable, never the value.
+- `python-dateutil` 3.x and 4.x are now accepted (`>=2.9.0,<5.0.0`).
+
+## [1.3.2] - 2026-11-26
+
+### Added
+- Jira credentials can be read from secret files: every credential environment variable
+  (`JIRA_PASSWORD`, `JIRA_BEARER_TOKEN`, `JIRA_OAUTH2_CLIENT_SECRET`,
+  `JIRA_OAUTH1_ACCESS_TOKEN`, `JIRA_OAUTH1_ACCESS_TOKEN_SECRET`, `JIRA_OAUTH1_KEY_CERT`)
+  accepts a `<VARIABLE>_FILE` variant naming a file that holds the value.
 - Support for Python 3.14 and 3.15. `pip install` succeeds on Windows without the
   Microsoft C++ Build Tools, including all extras.
 
@@ -29,16 +41,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   wheels and its source build fails without a C compiler.
 - The `dev` extra installs `pre-commit` only on Python < 3.15 for the same reason;
   on 3.15 install it separately (for example with `pipx install pre-commit`).
+- Updated dependency minimums: `python-dotenv` 1.2.4, the `sql` extra now requires
+  SQLAlchemy 2.1.9 and PyMySQL 1.2.4; the build backend requires `flit_core` 4.2.
 - `.env` is now looked up from the working directory first (then the installation
   directory as before).
 - The configuration wizard and `migrate` store every Jira credential in `.env` instead of
   `config.toml`, and move credentials found in an existing `config.toml` into `.env`.
 - A credential set in the environment or a `_FILE` now overrides the value in
   `config.toml`; a credential found in `config.toml` logs a warning at start.
-- The service refuses to start when a `_FILE` cannot be read or is empty, when a `_DPAPI`
-  value cannot be decrypted, or when more than one of `<VARIABLE>`, `<VARIABLE>_FILE` and
-  `<VARIABLE>_DPAPI` is set. The message names the variable (and the file path), never
-  the value.
+- The service refuses to start when a `_FILE` cannot be read or is empty, or when both
+  `<VARIABLE>` and `<VARIABLE>_FILE` are set. The message names the variable (and the
+  file path), never the value.
 - The wizard no longer pre-fills an existing credential into the masked prompt: press
   Enter to keep it, or type a new value to replace it.
 - Re-running the wizard with a credential supplied through `<VARIABLE>_FILE` keeps the
@@ -47,6 +60,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Security
 - `.env` and the OAuth2 token cache (`tmp/oauth2_tokens.toml`) are created readable and
   writable by the owner only on Linux and macOS.
+
+## [1.3.1] - 2026-10-27
+
+### Added
+- At start the service logs a short summary of the configured reader (reader type and
+  its source: JSONL path, Excel file and worksheet, or Jira server URL and
+  authentication type) together with runtime information.
+
+### Changed
+- Sanic's startup banner (MOTD) and deprecation warnings are no longer printed, keeping
+  the console output short.
+- `requests` is now a declared runtime dependency.
 
 ## [1.3.0] - 2026-08-21
 
@@ -130,8 +155,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Jira reader: requirement links now use the connected Jira site URL (`jira_client.site_url`) instead of the raw configured `server_url`, so links are correct when connecting through the gateway.
 - Jira reader: added progress and diagnostic debug logging when processing user-defined attributes.
 
-[1.1.0]: https://github.com/imbus/testbench-requirement-service/compare/v1.0.0...v1.1.0
-
 ## [1.0.0] - 2026-04-20
 
 ### Added
@@ -150,7 +173,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Windows service installation support
 - Initial documentation under `docs/`
 
+[Unreleased]: https://github.com/imbus/testbench-requirement-service/compare/v1.3.3...HEAD
+[1.3.3]: https://github.com/imbus/testbench-requirement-service/compare/v1.3.2...v1.3.3
+[1.3.2]: https://github.com/imbus/testbench-requirement-service/compare/v1.3.1...v1.3.2
+[1.3.1]: https://github.com/imbus/testbench-requirement-service/compare/v1.3.0...v1.3.1
 [1.3.0]: https://github.com/imbus/testbench-requirement-service/compare/v1.2.0...v1.3.0
-[1.2.0]: https://github.com/imbus/testbench-requirement-service/releases/tag/v1.0.0
-[1.1.0]: https://github.com/imbus/testbench-requirement-service/releases/tag/v1.0.0
+[1.2.0]: https://github.com/imbus/testbench-requirement-service/compare/v1.1.0...v1.2.0
+[1.1.0]: https://github.com/imbus/testbench-requirement-service/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/imbus/testbench-requirement-service/releases/tag/v1.0.0
