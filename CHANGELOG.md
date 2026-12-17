@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `migrate` no longer aborts with a `UnicodeDecodeError` on legacy `.conf` / `.properties`
   files saved as Latin-1 (for example with an umlaut in a UDF name). UTF-8 files with a
   byte order mark are read correctly as well.
+- `migrate` converts `\t` in the Excel `columnSeparator` and `arrayValueSeparator` settings
+  to a real tab. It was carried over as a backslash and a `t`, which split quoted values
+  containing a tab into the wrong columns.
 
 ## [1.3.3] - 2026-12-10
 

@@ -41,6 +41,10 @@ JIRA_READER_CLASS = "testbench_requirement_service.readers.JiraRequirementReader
 LEGACY_SOURCE_TYPES: dict[str, str] = {".conf": "jira", ".properties": "excel"}
 
 
+#: Legacy `.properties` settings whose value may spell a tab as the escape `\t`.
+PROPERTIES_SEPARATOR_KEYS = ("columnSeparator", "arrayValueSeparator")
+
+
 class ConfConversionError(Exception):
     """Exception raised for errors in the configuration conversion process."""
 
@@ -473,10 +477,17 @@ def parse_properties_file(file_path: Path) -> dict[str, Any]:
     """
     Parses a legacy `.properties` file and returns its contents as a dictionary.
 
+    A `\\t` in a separator setting becomes a real tab, as Java reads it. Other values are
+    left alone, so a Windows path such as `C:\\temp` is not mangled.
+
     Args:
         file_path (Path): The path to the .properties configuration file.
     """
-    return _parse_legacy_file(file_path, _PROPERTIES_LINE_FORMAT)
+    properties = _parse_legacy_file(file_path, _PROPERTIES_LINE_FORMAT)
+    for key in PROPERTIES_SEPARATOR_KEYS:
+        if key in properties:
+            properties[key] = properties[key].replace("\\t", "\t")
+    return properties
 
 
 def generate_jira_base_toml(
