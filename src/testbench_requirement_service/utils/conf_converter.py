@@ -20,7 +20,7 @@ from testbench_requirement_service.readers.jira.jira_oauth import (
     seed_oauth2_refresh_token,
 )
 from testbench_requirement_service.utils.auth import create_credentials
-from testbench_requirement_service.utils.config import CONFIG_PREFIX
+from testbench_requirement_service.utils.config import CONFIG_PREFIX, read_legacy_text
 from testbench_requirement_service.utils.config_wizard import (
     merge_with_defaults,
     run_jira_oauth_wizard,
@@ -291,7 +291,8 @@ def _parse_legacy_file(file_path: Path, line_format: _LegacyLineFormat) -> dict[
         raise ConfConversionError(f"Configuration file not found: {file_path}")
 
     try:
-        lines = file_path.read_text(encoding="utf-8").splitlines()
+        # Not splitlines(): it also breaks at 0x85, which is an ellipsis in Windows-1252.
+        lines = re.split(r"\r\n|\r|\n", read_legacy_text(file_path))
     except OSError as e:
         raise ConfConversionError(f"Failed to read {file_path.name}: {e}") from e
 

@@ -173,19 +173,28 @@ def load_toml_config(config_path: Path) -> dict[str, Any]:
         return {}
 
 
+def read_legacy_text(file_path: Path) -> str:
+    """Read a legacy wrapper file as UTF-8, falling back to Latin-1.
+
+    Java `.properties` files are traditionally Latin-1, while files edited with a modern
+    editor are UTF-8, possibly with a byte order mark. Latin-1 accepts every byte, so it
+    has to be the fallback rather than the first choice.
+    """
+    raw = file_path.read_bytes()
+    try:
+        return raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return raw.decode("latin-1")
+
+
 def load_properties_config(config_path: Path) -> dict[str, Any]:
     """Load .properties configuration if the config file exists."""
     if not config_path.exists() or javaproperties is None:
         return {}
 
     try:
-        raw = config_path.read_bytes()
-        try:
-            text = raw.decode("utf-8-sig")
-        except UnicodeDecodeError:
-            text = raw.decode("latin-1")
-        return javaproperties.loads(text)
-    except (OSError, UnicodeDecodeError) as e:
+        return javaproperties.loads(read_legacy_text(config_path))
+    except OSError as e:
         click.echo(f"⚠️  Error loading {config_path}: {e}")
         return {}
 
