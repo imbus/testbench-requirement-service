@@ -122,9 +122,12 @@ class TestSeedAndPersist:
         oauth_env.token_store["expires_at"] = 0.0
         oauth_env._load_token_store_from_disk()
 
+        # Only the refresh token is cached; access tokens are short-lived and re-minted.
         assert oauth_env.token_store["refresh_token"] == "rt"
-        assert oauth_env.token_store["access_token"] == "at"
-        assert oauth_env.token_store["expires_at"] == 1234.0
+        assert oauth_env.token_store["access_token"] == "YOUR_CURRENT_ACCESS_TOKEN"
+        assert oauth_env.token_store["expires_at"] == 0.0
+        with oauth_env._TOKEN_CACHE_PATH.open("rb") as handle:
+            assert tomllib.load(handle) == {"oauth2": {"refresh_token": "rt"}}
 
     def test_load_missing_file_is_noop(self, oauth_env) -> None:
         assert not oauth_env._TOKEN_CACHE_PATH.exists()
@@ -143,13 +146,23 @@ class TestConfigureOauth2Runtime:
         assert oauth_env.token_store["expires_at"] == 999.0
 
     def test_credentials_override_even_when_cache_exists(self, oauth_env) -> None:
-        # Seed a disk cache so the token branch is skipped, but creds still apply.
+        # Seed a disk cache; explicit config values still apply on top of it.
         oauth_env.seed_oauth2_refresh_token("disk-token")
         oauth_env.configure_oauth2_runtime(
-            client_id="cid", client_secret="secret", refresh_token="ignored"
+            client_id="cid", client_secret="secret", refresh_token="config-token"
         )
         assert oauth_env._oauth2_settings["client_id"] == "cid"
-        # Existing cache means the provided refresh token is not applied over it.
+        assert oauth_env._oauth2_settings["client_secret"] == "secret"
+        # An explicit refresh token replaces the cached one and is persisted.
+        assert oauth_env.token_store["refresh_token"] == "config-token"
+        with oauth_env._TOKEN_CACHE_PATH.open("rb") as handle:
+            assert tomllib.load(handle)["oauth2"]["refresh_token"] == "config-token"
+
+    def test_cached_token_kept_without_explicit_refresh_token(self, oauth_env) -> None:
+        oauth_env.seed_oauth2_refresh_token("disk-token")
+        oauth_env.token_store["refresh_token"] = "YOUR_CURRENT_REFRESH_TOKEN"
+        oauth_env.configure_oauth2_runtime(client_id="cid", client_secret="secret")
+        # Without an explicit refresh token the cached one is loaded and kept.
         assert oauth_env.token_store["refresh_token"] == "disk-token"
 
 
