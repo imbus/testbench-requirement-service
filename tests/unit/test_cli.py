@@ -1,6 +1,8 @@
 """Tests for the CLI commands that are not covered by the wizard tests."""
 
+import io
 import os
+import sys
 from types import SimpleNamespace
 from unittest.mock import patch
 
@@ -272,3 +274,16 @@ def test_start_configures_logging_before_building_app_config(tmp_path):
 
     assert calls == ["logging", "app_config"]
     setup_logging.assert_called_once_with(logging_config, debug=True)
+
+
+def test_output_in_an_encoding_without_emoji_does_not_fail(monkeypatch):
+    """Redirected output on Windows is cp1252; the banners' emoji must not crash a command."""
+    raw = io.BytesIO()
+    narrow = io.TextIOWrapper(raw, encoding="cp1252", newline="\n")
+    monkeypatch.setattr(sys, "stdout", narrow)
+
+    cli_module.tolerate_narrow_output_encoding()
+    print("\N{CLOSED LOCK WITH KEY} Step 2")
+    narrow.flush()
+
+    assert raw.getvalue() == b"? Step 2\n"
