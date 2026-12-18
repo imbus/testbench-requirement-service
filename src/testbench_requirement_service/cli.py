@@ -51,10 +51,24 @@ def print_wizard_banner():
     click.echo("╚════════════════════════════════════════════════════════╝\n")
 
 
+def tolerate_narrow_output_encoding() -> None:
+    """Print characters the output encoding lacks as ``?`` instead of failing.
+
+    The banners and the wizard print emoji. Redirected output on Windows (a pipe,
+    a log file, a Windows service) is encoded in the ANSI code page, which has no
+    emoji, so printing one raised UnicodeEncodeError.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if reconfigure is not None:
+            reconfigure(errors="replace")
+
+
 @click.group()
 @click.version_option(version=__version__, prog_name=__title__, message="%(prog)s %(version)s")
 @click.pass_context
 def cli(ctx):
+    tolerate_narrow_output_encoding()
     ctx.max_content_width = 120
     # Search from the working directory first, where the wizard writes .env; fall back to the
     # installation directory for services started elsewhere (e.g. NSSM without an app dir).
