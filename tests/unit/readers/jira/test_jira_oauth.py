@@ -14,7 +14,7 @@ import sys
 import time
 from pathlib import Path
 from types import SimpleNamespace
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 from urllib import error
 
 import pytest
@@ -52,7 +52,7 @@ class _FakeResponse:
     def __enter__(self) -> Self:
         return self
 
-    def __exit__(self, *_exc: object) -> bool:
+    def __exit__(self, *_exc: object) -> Literal[False]:
         return False
 
     def read(self) -> bytes:
