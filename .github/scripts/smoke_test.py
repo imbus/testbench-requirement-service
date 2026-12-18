@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import importlib
 import os
 import re
 import select
@@ -110,7 +111,7 @@ def answer_for(prompt: str, data_dir: Path) -> str:
 
 def run_init_wizard(command: list[str], workdir: Path, data_dir: Path) -> None:  # noqa: C901, PLR0915
     """Answer the interactive ``init`` wizard through a pseudo-terminal."""
-    import pty  # noqa: PLC0415  (POSIX only)
+    pty = importlib.import_module("pty")  # POSIX only: imported here, not at the top
 
     full_command = [*command, "init"]
     print(f"\n>>> {' '.join(full_command)}  (answered through a pseudo-terminal)", flush=True)
