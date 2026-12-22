@@ -58,7 +58,7 @@ Each project can use **either** Excel files (`.xlsx`, `.xls`) **or** text files 
 
 ### Requirement data integrity
 
-- **Required cells must not be blank.** Every row must have a non-blank value in the columns mapped to `requirement.id`, `requirement.version`, and `requirement.name`. Any blank values are reported as an error at load time, listing the affected row numbers.
+- **Required cells must not be blank.** Every row must have a non-blank value in the columns mapped to `requirement.id`, `requirement.version`, and `requirement.name`. Any blank values are reported as an error at load time, listing the affected row numbers. Cell text such as `N/A`, `None`, `NA` or `null` is a value like any other, not a blank.
 - **IDs must be unique.** The `(id, version)` combination must be unique within a file. Duplicate pairs are detected and reported as an error.
 - **Versions must change** whenever a requirement is edited. If TestBench has already imported a requirement and the ID reappears with the same version, it is treated as the unchanged requirement — even if the content was modified.
 - **Hierarchy IDs must be unique.** If `requirement.hierarchyID` is configured, no two rows may share the same hierarchy ID value. Duplicates are reported as an error.
@@ -158,7 +158,8 @@ When `requirement.hierarchyID` is configured, the reader builds a requirement tr
 - Requirements must be ordered according to their logical hierarchy position in the file (parent before children).
 - Hierarchy IDs must be **unique** within a file.
 - Do not use `0` as the last segment (e.g. prefer `2.1` over `2.1.0`).
-- Choose **one style per tree**: either all-numeric segments (`1`, `1.1`, `1.1.1`) or consistently structured alphanumeric segments (`1`, `1.A`, `1.A.B`). Nodes at the same level must have the same segment type (all integers or all strings). Mixing `1.1` and `1.A` as siblings causes a sort error and is not supported.
+- Siblings are sorted naturally: digit runs by their numeric value (`3.1.9` before `3.1.10`, leading zeros ignored), other characters as text. Numeric and alphanumeric segments may be mixed (`1.1`, `1.A`); numeric segments sort first.
+- DOORS object numbers such as `1.00002.00000-00008` are supported. Only `.` separates levels, so `1.00002.00000-00008` is a child of `1.00002` and sorts after `1.00002.00000` and before `1.00002.00001`.
 
 **Examples:**
 

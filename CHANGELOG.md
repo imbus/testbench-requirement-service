@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `migrate` converts `\t` in the Excel `columnSeparator` and `arrayValueSeparator` settings
   to a real tab. It was carried over as a backslash and a `t`, which split quoted values
   containing a tab into the wrong columns.
+- Excel reader: cell text such as `N/A`, `None`, `NA`, `null` or `NaN` is read as text, as the
+  legacy Excel wrapper read it. pandas treated it as a missing value, so a requirement named
+  `N/A` failed the import with `'requirement.name': empty at rows ...`.
+- Excel reader: sorting by `requirement.hierarchyID` no longer fails with
+  `TypeError: '<' not supported between instances of 'str' and 'int'` when numeric and
+  non-numeric segments meet at one level, e.g. DOORS object numbers such as
+  `1.00002.00000-00008` next to `1.00002.00001`.
 
 ## [1.3.3] - 2026-12-10
 

@@ -104,6 +104,10 @@ def _load_dataframe(file_path: Path, config: ExcelRequirementReaderConfig) -> pd
         "header": header_row_idx,
         "dtype": str,
         "skiprows": list(range(header_row_idx + 1, data_row_idx)),
+        # Cell text such as "N/A", "None", "NA" or "null" is data, as it was for the legacy
+        # wrapper - not pandas' default markers for a missing value. Only a truly empty
+        # cell is missing, and fillna() below turns that into "".
+        "keep_default_na": False,
     }
 
     if file_path.suffix in (".xls", ".xlsx"):
@@ -419,15 +423,31 @@ def _get_parent_hierarchy(hierarchy_id: str) -> str:
     return hierarchy_id.rpartition(".")[0]
 
 
-def _hierarchy_sort_key(hierarchy_id: str) -> tuple:
-    """Convert a dotted hierarchyID into a tuple of ints for natural sort order.
+_DIGIT_RUN = re.compile(r"(\d+)")
 
-    Example: "3.1.10" -> (3, 1, 10), so it sorts after "3.1.9" -> (3, 1, 9).
 
-    Note: mixing numeric and non-numeric segments (e.g. "3.A.1") works only
-    if all compared keys use the same segment types at each position.
+def _hierarchy_segment_sort_key(segment: str) -> tuple[tuple[int, int | str], ...]:
+    """Split one hierarchy segment into digit and text runs for natural sort order.
+
+    Each run becomes ``(0, number)`` or ``(1, text)``, so two keys never compare an int
+    with a str: numeric runs sort before text runs, and like with like otherwise.
+
+    Example: "00000-00008" -> ((0, 0), (1, "-"), (0, 8)), which sorts after "00000" and
+    before "00000-00009" and "00001".
     """
-    return tuple(int(p) if p.isdigit() else p for p in str(hierarchy_id).split("."))
+    return tuple(
+        (0, int(run)) if run.isdecimal() else (1, run) for run in _DIGIT_RUN.split(segment) if run
+    )
+
+
+def _hierarchy_sort_key(hierarchy_id: str) -> tuple:
+    """Convert a dotted hierarchyID into a natural sort key.
+
+    Example: "3.1.10" sorts after "3.1.9", and DOORS object numbers such as
+    "1.00002.00000-00008" sort among their numeric siblings. Numeric and text segments
+    may be mixed at any level ("1.1", "1.A"); numeric ones sort first.
+    """
+    return tuple(_hierarchy_segment_sort_key(p) for p in str(hierarchy_id).split("."))
 
 
 def is_placeholder_node(key: RequirementKey) -> bool:
