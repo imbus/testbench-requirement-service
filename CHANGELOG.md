@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.3.4] - 2026-12-22
+
 ### Fixed
 - `migrate` no longer aborts with a `UnicodeDecodeError` on legacy `.conf` / `.properties`
   files saved as Latin-1 (for example with an umlaut in a UDF name). UTF-8 files with a
@@ -188,7 +190,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Windows service installation support
 - Initial documentation under `docs/`
 
-[Unreleased]: https://github.com/imbus/testbench-requirement-service/compare/v1.3.3...HEAD
+[Unreleased]: https://github.com/imbus/testbench-requirement-service/compare/v1.3.4...HEAD
+[1.3.4]: https://github.com/imbus/testbench-requirement-service/compare/v1.3.3...v1.3.4
 [1.3.3]: https://github.com/imbus/testbench-requirement-service/compare/v1.3.2...v1.3.3
 [1.3.2]: https://github.com/imbus/testbench-requirement-service/compare/v1.3.1...v1.3.2
 [1.3.1]: https://github.com/imbus/testbench-requirement-service/compare/v1.3.0...v1.3.1
